@@ -1,0 +1,349 @@
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --green: #00a86b; --green-dark: #006644; --green-soft: #d1fae5;
+  --orange: #d97706; --orange-dark: #92400e; --orange-soft: #fef3c7;
+  --ink: #141b19; --muted: #68726f; --line: #dde4e1; --panel: #f6f8f7;
+  --shadow: 0 18px 50px rgba(20, 27, 25, .12);
+  --bar-h: 68px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; font-family: var(--font); color: var(--ink); background: #fff; }
+body.player { padding-bottom: calc(var(--bar-h) + 18px); }
+#app { width: min(100%, 680px); margin: 0 auto; padding: 0 18px 34px; }
+body.player #app { width: min(100%, 1260px); }
+.app-header {
+  height: 68px; display:flex; align-items:center; justify-content:space-between;
+  border-bottom: 1px solid var(--line); margin-bottom: 25px;
+  position: sticky; top:0; z-index:9999; background:#fff;
+  /* isolation:isolate fuerza un stacking context propio para que NINGÚN
+     hijo de la tablatura (cursor de AlphaTab, overlays de sección, etiquetas
+     de acorde) pueda dibujarse encima al hacer scroll. */
+  isolation: isolate;
+}
+html { scroll-padding-top: 86px; }
+.brand { background:none; border:0; font-size:21px; font-weight:800; display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--ink); }
+.brand span span { color: var(--green); }
+.brand-mark { font-size:24px; }
+.progress-badge {
+  font-size:12px; font-weight:800; color:var(--green-dark);
+  background:var(--green-soft); border-radius:999px;
+  padding:4px 11px; cursor:default; white-space:nowrap;
+}
+
+/* ── Pantallas ── */
+.screen { display:none; }
+.screen.active { display:block; }
+
+/* ── Hero ── */
+.hero { margin: 18px 0 30px; }
+.eyebrow { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--green-dark); margin-bottom:8px; }
+.hero h1 { font-size: clamp(28px, 7vw, 39px); line-height:1.1; letter-spacing:-1.1px; margin-bottom:13px; }
+.hero > p:last-child { color:var(--muted); font-size:15px; line-height:1.55; }
+.section-title { font-size:15px; margin-bottom:13px; }
+
+/* ── Tabs de modo (Acordes / Arpeggios) ── */
+.mode-tabs { display:flex; gap:8px; margin-bottom:20px; }
+.mode-tab {
+  flex:1; height:40px; border:2px solid var(--line); border-radius:10px;
+  background:#fff; color:var(--muted); font:700 13px var(--font); cursor:pointer;
+  transition:border-color .12s, background .12s, color .12s;
+}
+.mode-tab.active { border-color:var(--green); background:var(--green-soft); color:var(--green-dark); }
+
+/* ── Grid de familias ── */
+.skill-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:9px; margin-bottom:26px; }
+.skill-card {
+  min-height:104px; border:2px solid var(--line); background:#fff;
+  border-radius:13px; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; gap:3px;
+  cursor:pointer; position:relative; overflow:hidden;
+  padding:10px 8px; text-align:center;
+}
+.skill-card span { font-size:23px; }
+.skill-card strong { font-size:13px; }
+.skill-card small { color:var(--muted); font-size:10px; }
+.skill-card .family-count { color:var(--green-dark); font-weight:700; font-size:11px; }
+.skill-card.selected { border-color:var(--green); background:var(--green-soft); }
+
+/* ── Lista de prácticas ── */
+.practice-list { margin-top:6px; padding-bottom:20px; }
+.level-section { margin-bottom:34px; }
+.level-head {
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+  padding:11px 14px; border-radius:10px; margin-bottom:14px;
+  border-left:4px solid transparent;
+}
+.level-bars { font-size:11px; font-weight:700; text-transform:none; letter-spacing:0; padding:3px 9px; border-radius:20px; }
+
+.level-basic .level-head { background:var(--green-soft); color:var(--green-dark); border-left-color:var(--green); }
+.level-basic .level-bars { background:rgba(0,168,107,.13); color:var(--green-dark); }
+.level-intermediate .level-head { background:#fef3c7; color:#78350f; border-left-color:#d97706; }
+.level-intermediate .level-bars { background:rgba(217,119,6,.15); color:#78350f; }
+.level-advanced .level-head { background:#fce7f3; color:#831843; border-left-color:#db2777; }
+.level-advanced .level-bars { background:rgba(219,39,119,.12); color:#831843; }
+
+.goal-group { margin-bottom:16px; }
+.goal-label {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+  font-size:11px; font-weight:800; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.07em;
+  margin-bottom:7px; padding-left:2px;
+}
+.goal-desc { font-weight:500; text-transform:none; letter-spacing:0; color:var(--muted); font-size:10px; }
+
+.practice-row {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:10px;
+  border:1px solid var(--line); background:#fff; margin-bottom:6px;
+}
+.p-icon { font-size:16px; flex:none; }
+.p-name { flex:1; font-size:13px; font-weight:600; color:var(--ink); }
+.p-check {
+  width:26px; height:26px; flex:none; border-radius:50%;
+  border:2px solid var(--line); background:#fff;
+  font-size:13px; font-weight:800; color:var(--green-dark);
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:border-color .15s, background .15s;
+}
+.p-check.checked { border-color:var(--green); background:var(--green-soft); }
+
+.p-start {
+  flex:none; height:34px; padding:0 12px; border-radius:8px;
+  border:0; background:var(--green); color:#fff;
+  font:700 12px var(--font); cursor:pointer; white-space:nowrap;
+}
+
+/* Filas completadas */
+.practice-row.done { background:#eef0ef; border-color:#e3e8e5; }
+.practice-row.done .p-icon  { opacity:.35; }
+.practice-row.done .p-name  { color:var(--muted); text-decoration:line-through; text-decoration-color:var(--muted); }
+.practice-row.done .p-start { background:var(--panel); color:var(--muted); border:1px solid var(--line); pointer-events:none; opacity:.4; }
+
+/* ── Cabecera de sesión ── */
+.session-head { position:relative; margin-bottom:15px; }
+.session-head-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.back-btn { background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-weight:700; cursor:pointer; }
+.outline-btn {
+  background:#fff; border:1px solid var(--line); border-radius:10px;
+  padding:9px 14px; font:700 13px var(--font); cursor:pointer;
+  transition:background .15s, border-color .15s, color .15s;
+}
+#complete-session-btn.btn-completed {
+  background:var(--green-soft); color:var(--green-dark);
+  border-color:var(--green);
+}
+.session-head .eyebrow { margin-top:22px; }
+.session-head h1 { font-size:clamp(21px, 5vw, 29px); line-height:1.2; }
+.session-meta { color:var(--muted); margin-top:6px; font-size:14px; }
+.chord-progression-line { font-size:13px; color:var(--green-dark); font-weight:700; margin-top:5px; }
+
+/* ── Secciones ── */
+.section-strip { display:flex; gap:7px; overflow-x:auto; padding:8px 0 17px; scrollbar-width:none; }
+.section-chip { flex:none; background:#fff; border:1px solid var(--line); border-radius:999px; padding:9px 13px; font:700 12px var(--font); color:var(--muted); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.section-chip strong { display:block; color:var(--ink); }
+.section-chip.selected { border-color:var(--green); background:var(--green-soft); color:var(--green-dark); }
+.section-chip[data-section="challenge"] { border-color:rgba(217,119,6,.35); color:var(--orange-dark); }
+.section-chip[data-section="challenge"].selected { border-color:var(--orange); background:var(--orange-soft); color:var(--orange-dark); }
+
+/* ── Banner de foco ── */
+.focus-banner { display:flex; align-items:center; gap:11px; padding:12px 14px; border-radius:12px; background:var(--orange-soft); margin-bottom:12px; }
+.focus-banner div { flex:1; display:flex; flex-direction:column; }
+.focus-banner strong { font-size:13px; color:var(--orange-dark); }
+.focus-banner small { color:var(--orange-dark); font-size:12px; margin-top:2px; line-height:1.4; }
+.kick-dot { height:20px; width:20px; background:var(--orange); border-radius:50%; flex:none; }
+
+/* ── Panel de rasgueo ── */
+.target-pattern { display:flex; flex-direction:column; gap:10px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; margin-bottom:12px; }
+.target-pattern strong { font-size:13px; }
+.target-pattern small { display:block; font-size:11px; color:var(--muted); margin-top:3px; }
+.pattern-row { display:flex; align-items:center; gap:8px; }
+.progression-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:4px; }
+
+/* Slots de rasgueo */
+.strum-slots { flex:1; display:grid; grid-template-columns:repeat(8, 1fr); gap:5px; }
+.kick-slot {
+  height:46px; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; gap:2px;
+  border-radius:7px; background:var(--panel);
+  font-size:10px; font-weight:700; cursor:default;
+}
+.strum-symbol { font-size:14px; font-weight:900; color:var(--ink); line-height:1; }
+.strum-beat { font-size:9px; color:var(--muted); }
+.strum-d { background:var(--green-soft); }
+.strum-d .strum-symbol { color:var(--green-dark); }
+.strum-u { background:#dbeafe; }
+.strum-u .strum-symbol { color:#1d4ed8; }
+.strum-x { background:var(--orange-soft); }
+.strum-x .strum-symbol { color:var(--orange-dark); }
+.strum-rest .strum-symbol { color:#c5cecb; }
+
+/* Badges de acordes */
+.chord-badge {
+  display:inline-block; padding:4px 10px; border-radius:999px;
+  background:var(--green-soft); color:var(--green-dark);
+  font-size:12px; font-weight:800;
+}
+
+.show-score-btn {
+  width:100%; min-height:38px; border:1px dashed rgba(0,168,107,.4);
+  border-radius:8px; color:var(--green-dark); background:var(--green-soft);
+  font:700 12px var(--font); cursor:pointer;
+}
+
+/* ── Tablatura ── */
+.sheet-frame { min-height:310px; border:1px solid var(--line); position:relative; background:#fff; overflow:visible; border-radius:8px; }
+#notation-loading { position:absolute; inset:0; display:flex; justify-content:center; align-items:center; color:var(--muted); font-weight:600; background:#fff; z-index:1; }
+#notation { min-height:300px; }
+.section-overlay { position:absolute; inset:0 auto auto 0; width:100%; z-index:3; pointer-events:none; }
+.section-highlight { position:absolute; background:rgba(0,168,107,.10); border-top:2px solid rgba(0,168,107,.50); border-bottom:2px solid rgba(0,168,107,.50); }
+.section-highlight.first::before { content:attr(data-label); position:absolute; top:3px; left:5px; padding:2px 6px; border-radius:11px; background:var(--green); color:#fff; font-size:9px; font-weight:800; }
+.section-highlight.challenge-a { background:rgba(0,168,107,.08); border-top-color:rgba(0,168,107,.45); border-bottom-color:rgba(0,168,107,.45); }
+.section-highlight.challenge-a.first::before { background:var(--green); }
+.section-highlight.challenge-b { background:rgba(217,119,6,.07); border-top-color:rgba(217,119,6,.40); border-bottom-color:rgba(217,119,6,.40); }
+.section-highlight.challenge-b.first::before { background:var(--orange); }
+#notation .at-cursor-bar, #notation [class*="cursor-bar"] { background-color:rgba(0,168,107,.09) !important; }
+#notation .at-cursor-beat, #notation [class*="cursor-beat"] { background-color:rgba(0,168,107,.90) !important; min-width:4px !important; z-index:12 !important; }
+
+/* ── Barra de reproductor ── */
+.player-bar { position:fixed; left:0; right:0; bottom:0; z-index:9999; height:var(--bar-h); display:flex; align-items:center; gap:8px; padding:7px max(12px, calc((100vw - 1240px) / 2)); background:#fff; border-top:1px solid var(--line); }
+.play-btn { width:52px; height:52px; flex:none; border-radius:50%; border:0; background:var(--green); color:#fff; font-size:21px; cursor:pointer; }
+.bar-copy { display:none; flex:1; min-width:0; }
+.bar-copy strong, .bar-copy small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar-copy small { color:var(--muted); }
+.tool-btn { height:52px; min-width:60px; padding:5px 8px; border:0; border-radius:10px; background:#fff; color:var(--ink); font-size:20px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.tool-btn small { font-size:9px; font-weight:800; color:var(--muted); }
+.tool-btn.active { background:var(--green-soft); color:var(--green); }
+.tool-btn.speed { font-size:14px; font-weight:800; }
+
+/* ── Popover de velocidad ── */
+.popover { position:fixed; z-index:60; right:12px; bottom:calc(var(--bar-h) + 9px); width:min(280px, calc(100vw - 24px)); padding:15px; border-radius:13px; box-shadow:var(--shadow); border:1px solid var(--line); background:#fff; }
+.popover strong, .popover output { display:block; margin-bottom:10px; }
+.popover output { color:var(--green-dark); font-weight:700; }
+.popover input { width:100%; }
+
+/* ── Toast ── */
+.toast { position:fixed; z-index:200; left:50%; bottom:84px; transform:translate(-50%, 15px); pointer-events:none; opacity:0; background:var(--ink); color:#fff; font-size:13px; font-weight:600; padding:10px 14px; border-radius:999px; transition:.2s; }
+.toast.show { opacity:1; transform:translate(-50%, 0); }
+
+/* ── Slots de arpegio ── */
+.arp-slots { flex:1; display:grid; grid-template-columns:repeat(8, 1fr); gap:5px; }
+.arp-slot {
+  height:46px; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; gap:2px;
+  border-radius:7px; background:var(--panel);
+  font-size:10px; font-weight:700; cursor:default;
+}
+.arp-finger { font-size:15px; font-weight:900; line-height:1; }
+.arp-beat   { font-size:9px; color:var(--muted); }
+
+/* p = pulgar bajo (oscuro) */
+.arp-p  { background:#e8e4dc; }
+.arp-p  .arp-finger { color:#3d2f1a; }
+/* p2 = bajo alterno (tono cálido diferenciado) */
+.arp-p2 { background:#fde68a; }
+.arp-p2 .arp-finger { color:#78350f; }
+/* i = índice (azul) */
+.arp-i  { background:#dbeafe; }
+.arp-i  .arp-finger { color:#1d4ed8; }
+/* m = medio (verde) */
+.arp-m  { background:var(--green-soft); }
+.arp-m  .arp-finger { color:var(--green-dark); }
+/* a = anular (morado) */
+.arp-a  { background:#ede9fe; }
+.arp-a  .arp-finger { color:#5b21b6; }
+
+/* ── Overlay de etiquetas de acorde ── */
+.chord-labels-overlay {
+  position:absolute; inset:0 auto auto 0;
+  width:100%; z-index:4; pointer-events:none;
+}
+/* Etiqueta sutil al estilo Fretflow: solo texto sobre la tablatura,
+   sin caja ni borde para no tapar la notación. El área tactil sigue
+   siendo cómoda gracias al padding, pero visualmente es invisible. */
+.chord-label-btn {
+  position:absolute; pointer-events:auto;
+  padding:2px 4px; border:0; border-radius:4px;
+  background:transparent;
+  color:var(--ink); font:700 12px var(--font);
+  cursor:pointer; line-height:1;
+  white-space:nowrap;
+  transition:background .12s, color .12s;
+  -webkit-tap-highlight-color:transparent;
+}
+.chord-label-btn:hover {
+  color:var(--green-dark);
+  background:rgba(0,168,107,.08);
+}
+.chord-label-btn:active {
+  background:rgba(0,168,107,.14);
+}
+
+/* ── Bottom-sheet de diagrama de acorde ── */
+.chord-sheet {
+  position:fixed; bottom:0; left:50%; z-index:9999;
+  width:min(400px, 100vw);
+  padding:10px 20px 36px;
+  border-radius:22px 22px 0 0;
+  background:#fff;
+  box-shadow:0 -12px 40px rgba(0,0,0,.18);
+  transform:translate(-50%, 105%);
+  transition:transform .24s ease;
+}
+.chord-sheet.open { transform:translate(-50%, 0); }
+.chord-sheet-handle {
+  width:42px; height:5px; margin:0 auto 14px;
+  border-radius:99px; background:#d1d5db;
+}
+.chord-sheet-head {
+  display:flex; align-items:flex-start;
+  justify-content:space-between; gap:12px; margin-bottom:18px;
+}
+.chord-sheet-head h2 { font-size:22px; letter-spacing:-.3px; }
+.chord-sheet-head button {
+  font-size:26px; border:0; background:none;
+  cursor:pointer; color:var(--muted); line-height:1;
+}
+.chord-diagram-svg {
+  display:flex; justify-content:center; align-items:center;
+  padding:8px 0 4px;
+}
+.chord-diagram-svg svg {
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.10));
+}
+
+/* ── Panel de técnica melódica ── */
+.mel-pattern-info { padding:4px 0 2px; }
+
+.mel-tech-badge {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px; border-radius:10px;
+  border-left:4px solid transparent;
+}
+.mel-tech-sym {
+  font-size:18px; font-weight:900; line-height:1;
+  min-width:34px; text-align:center;
+  background:rgba(255,255,255,.7); border-radius:6px;
+  padding:4px 6px;
+}
+.mel-tech-tip {
+  font-size:12px; font-weight:600; line-height:1.4;
+}
+
+/* Colores por categoría de técnica */
+.mel-h  { background:#dcfce7; border-left-color:#16a34a; color:#14532d; }
+.mel-p  { background:#fed7aa; border-left-color:#ea580c; color:#7c2d12; }
+.mel-hp { background:#d1fae5; border-left-color:#059669; color:#064e3b; }
+.mel-s  { background:#dbeafe; border-left-color:#2563eb; color:#1e3a8a; }
+.mel-n  { background:#ede9fe; border-left-color:#7c3aed; color:#3b0764; }
+.mel-b  { background:#fef3c7; border-left-color:#d97706; color:#78350f; }
+
+@media (min-width: 760px) {
+  #app { padding-left:0; padding-right:0; }
+  .app-header { margin-bottom:34px; }
+  .skill-grid { grid-template-columns:repeat(4, 1fr); }
+  .session-head .eyebrow { margin-top:28px; }
+  .bar-copy { display:block; }
+  .player-bar { gap:14px; }
+}

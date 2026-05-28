@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GuitarFlow — Practica guitarra acústica</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <button class="brand" type="button" onclick="App.home()" aria-label="Inicio GuitarFlow">
+        <span class="brand-mark">🎸</span>
+        <span>Guitar<span>Flow</span></span>
+      </button>
+      <span id="progress-badge" class="progress-badge">0/207</span>
+    </header>
+
+    <main>
+      <!-- ── Pantalla de inicio ── -->
+      <section id="setup-screen" class="screen active">
+        <div class="hero">
+          <p class="eyebrow">Entrenador musical · Guitarra acústica</p>
+          <h1>Practica guitarra como si tocaras una canción.</h1>
+          <p>Elige una familia, un patrón y genera tu práctica.</p>
+        </div>
+
+        <!-- Tabs principales: Acordes / Arpeggios / Técnicas -->
+        <div class="mode-tabs" role="tablist">
+          <button id="tab-chords"    class="mode-tab active" role="tab" onclick="App.setMode('chords')">🎸 Acordes</button>
+          <button id="tab-arpeggios" class="mode-tab"        role="tab" onclick="App.setMode('arpeggios')">🎵 Arpeggios</button>
+          <button id="tab-melodic"   class="mode-tab"        role="tab" onclick="App.setMode('melodic')">🎶 Técnicas</button>
+        </div>
+
+        <!-- Vista Acordes -->
+        <div id="chords-view">
+          <h2 class="section-title">¿Qué familia quieres trabajar?</h2>
+          <div class="skill-grid" id="family-grid"></div>
+          <div id="practice-list" class="practice-list"></div>
+        </div>
+
+        <!-- Vista Arpeggios -->
+        <div id="arpeggios-view" hidden>
+          <h2 class="section-title">¿Qué técnica quieres practicar?</h2>
+          <div class="skill-grid" id="arp-family-grid"></div>
+          <div id="arp-practice-list" class="practice-list"></div>
+        </div>
+
+        <!-- Vista Técnicas melódicas -->
+        <div id="melodic-view" hidden>
+          <h2 class="section-title">¿Qué técnica melódica quieres trabajar?</h2>
+          <div class="skill-grid" id="mel-family-grid"></div>
+          <div id="mel-practice-list" class="practice-list"></div>
+        </div>
+      </section>
+
+      <!-- ── Pantalla de sesión ── -->
+      <section id="player-screen" class="screen">
+        <div class="session-head">
+          <div class="session-head-row">
+            <button class="back-btn" type="button" onclick="App.home()">&#8592; Volver</button>
+            <button id="complete-session-btn" class="outline-btn" type="button" onclick="App.toggleCompleteSession()">Completar</button>
+          </div>
+          <p id="session-focus" class="eyebrow"></p>
+          <h1 id="session-title"></h1>
+          <p id="session-meta" class="session-meta"></p>
+          <p id="chord-progression" class="chord-progression-line"></p>
+        </div>
+
+        <div id="section-strip" class="section-strip" aria-label="Secciones de práctica"></div>
+
+        <div class="focus-banner">
+          <span class="kick-dot"></span>
+          <div>
+            <strong id="focus-label">Foco: acordes</strong>
+            <small id="focus-help"></small>
+          </div>
+        </div>
+
+        <!-- Panel de rasgueo (acordes) -->
+        <div id="strum-panel" class="target-pattern">
+          <div>
+            <strong>Patrón en <span id="pattern-section">Desafío</span> <span id="pattern-bars"></span></strong>
+            <small id="pattern-desc"></small>
+          </div>
+          <div class="pattern-row">
+            <div id="kick-slots-a" class="kick-slots strum-slots" aria-label="Patrón de rasgueo"></div>
+          </div>
+          <div class="progression-row" id="progression-display"></div>
+          <button class="show-score-btn" type="button" onclick="Player.scrollToSection()">
+            Ver esta sección en la tablatura &#8595;
+          </button>
+        </div>
+
+        <!-- Panel de arpegio -->
+        <div id="arp-panel" class="target-pattern" hidden>
+          <div>
+            <strong>Arpegio en <span id="arp-section-label">Desafío</span> <span id="arp-bars"></span></strong>
+            <small id="arp-pattern-desc"></small>
+          </div>
+          <div class="pattern-row">
+            <div id="arp-slots" class="arp-slots" aria-label="Secuencia de dedos"></div>
+          </div>
+          <div class="progression-row" id="arp-progression-display"></div>
+          <button class="show-score-btn" type="button" onclick="Player.scrollToSection()">
+            Ver esta sección en la tablatura &#8595;
+          </button>
+        </div>
+
+        <!-- Panel de técnica melódica -->
+        <div id="mel-panel" class="target-pattern" hidden>
+          <div>
+            <strong>Técnica en <span id="mel-section-label">Desafío</span> <span id="mel-bars"></span></strong>
+            <small id="mel-goal-desc"></small>
+          </div>
+          <div class="mel-pattern-info" id="mel-pattern-info"></div>
+          <div class="progression-row" id="mel-progression-display"></div>
+          <button class="show-score-btn" type="button" onclick="Player.scrollToSection()">
+            Ver esta sección en la tablatura &#8595;
+          </button>
+        </div>
+
+        <!-- Tablatura -->
+        <div class="sheet-frame">
+          <div id="notation-loading">Generando tablatura...</div>
+          <div id="notation"></div>
+          <div id="section-overlay" class="section-overlay" aria-hidden="true"></div>
+          <div id="chord-labels-overlay" class="chord-labels-overlay" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ── Barra de reproductor ── -->
+  <div id="player-bar" class="player-bar" hidden>
+    <button id="play-btn" class="play-btn" type="button" onclick="Player.togglePlay()">&#9654;</button>
+    <div class="bar-copy">
+      <strong id="bar-label">Guitarra</strong>
+      <small id="bar-section">Sesión completa</small>
+    </div>
+    <button id="loop-btn" class="tool-btn" type="button" onclick="Player.toggleSectionLoop()">&#8635;<small>BUCLE</small></button>
+    <button id="metronome-btn" class="tool-btn" type="button" onclick="Player.toggleMetronome()">&#9834;<small>CLICK</small></button>
+    <button id="speed-btn" class="tool-btn speed" type="button" onclick="App.toggleSpeed()">100%<small>VELOCIDAD</small></button>
+  </div>
+
+  <div id="speed-popover" class="popover" hidden>
+    <strong>Velocidad</strong>
+    <output id="speed-output">65 BPM · 100%</output>
+    <input id="speed-range" type="range" min="40" max="120" value="100" step="5"
+           oninput="App.setSpeed(this.value)">
+  </div>
+
+  <!-- ── Bottom-sheet: diagrama de acorde ── -->
+  <div id="chord-diagram-backdrop" class="backdrop" onclick="App.closeChordDiagram()"></div>
+  <aside id="chord-diagram-sheet" class="chord-sheet" aria-hidden="true" aria-label="Diagrama de acorde">
+    <div class="chord-sheet-handle"></div>
+    <header class="chord-sheet-head">
+      <div>
+        <p class="eyebrow">Forma del acorde</p>
+        <h2 id="chord-diagram-name"></h2>
+      </div>
+      <button onclick="App.closeChordDiagram()" type="button" aria-label="Cerrar">&#215;</button>
+    </header>
+    <div id="chord-diagram-svg" class="chord-diagram-svg"></div>
+  </aside>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="js/chord-library.js"></script>
+  <script src="js/practice-library.js"></script>
+  <script src="js/arpeggio-library.js"></script>
+  <script src="js/melodic-library.js"></script>
+  <script src="js/session-generator.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
